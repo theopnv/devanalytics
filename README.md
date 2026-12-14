@@ -74,4 +74,4 @@ Each step has a guide:
 
 The code of this repository has the [MIT](LICENSE) license.
 
-`action/dist/index.js` also contains npm packages, and each package keeps its own license. One of them, [`eslint-plugin-sonarjs`](https://github.com/SonarSource/SonarJS), has the Sonar Source-Available License v1.0, which limits its use to non-competitive purposes. The `complexity` metric uses it.
+`action/dist/index.js` also contains npm packages, and each package keeps its own license.

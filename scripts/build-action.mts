@@ -48,7 +48,7 @@ export async function buildAction(root: string): Promise<void> {
     bundle: true,
     platform: 'node',
     target: 'node24',
-    // ESLint and TypeScript read __filename, which an ES module does not have.
+    // TypeScript reads __filename, which an ES module does not have.
     format: 'cjs',
     minify: true,
     legalComments: 'none',

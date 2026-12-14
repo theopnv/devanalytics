@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { listFiles, measure, parseScore } from './measure.ts';
+import { listFiles, measure } from './measure.ts';
 
 const FIXTURES = path.join(import.meta.dirname, 'fixtures');
 const OPTIONS = { include: ['src/**/*.{ts,tsx,js,jsx}'], exclude: [], testPatterns: ['**/*.test.*'] };
@@ -20,41 +20,6 @@ async function makeRoot(files: Record<string, string>): Promise<string> {
 
 afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
-});
-
-describe('parseScore', () => {
-  it('reads the cost from the JSON cyclomatic message', () => {
-    // Arrange
-    const message = JSON.stringify({ message: 'Function has a complexity of 18 which is greater than 0 authorized.', cost: 18, secondaryLocations: [] });
-
-    // Act
-    const result = parseScore('@sonarjs/cyclomatic-complexity', message);
-
-    // Assert
-    expect(result).toBe(18);
-  });
-
-  it('reads the score from the cognitive message text', () => {
-    // Arrange
-    const message = 'Refactor this function to reduce its Cognitive Complexity from 46 to the 0 allowed.';
-
-    // Act
-    const result = parseScore('@sonarjs/cognitive-complexity', message);
-
-    // Assert
-    expect(result).toBe(46);
-  });
-
-  it('returns null for a message it cannot read', () => {
-    // Arrange
-    const message = 'Function has a complexity of 3.';
-
-    // Act
-    const result = parseScore('@sonarjs/cyclomatic-complexity', message);
-
-    // Assert
-    expect(result).toBeNull();
-  });
 });
 
 describe('listFiles', () => {
@@ -106,10 +71,9 @@ describe('listFiles', () => {
 describe('measure', () => {
   it('scores each function of the fixture sources, in plain and JSX files', async () => {
     // Act
-    const { records, warnings } = await measure(FIXTURES, OPTIONS);
+    const records = await measure(FIXTURES, OPTIONS);
 
     // Assert
-    expect(warnings).toEqual([]);
     expect(records.map((r) => `${r.file}:${r.qualified_name}`)).toEqual([
       'src/app.js:classify',
       'src/app.js:double',
@@ -120,12 +84,12 @@ describe('measure', () => {
       'src/ui/view.jsx:View > map > onClick',
     ]);
     const classify = records.find((r) => r.qualified_name === 'classify');
-    expect(classify).toMatchObject({ line: 1, cyclomatic: 11, cognitive: 13, is_test: false });
+    expect(classify).toMatchObject({ line: 1, cyclomatic: 11, cognitive: 14, is_test: false });
   });
 
   it('marks the functions of the files that a test pattern matches', async () => {
     // Act
-    const { records } = await measure(FIXTURES, OPTIONS);
+    const records = await measure(FIXTURES, OPTIONS);
 
     // Assert
     expect(records.filter((r) => r.is_test).map((r) => r.file)).toEqual(['src/app.test.js', 'src/app.test.js']);
@@ -134,14 +98,13 @@ describe('measure', () => {
   it('measures a function that a disable comment tries to hide', async () => {
     // Arrange
     const root = await makeRoot({
-      'src/a.ts': '// eslint-disable-next-line @sonarjs/cyclomatic-complexity\nexport function a(x: number) { return x > 1 ? 1 : 2; }\n',
+      'src/a.ts': '// eslint-disable-next-line complexity\nexport function a(x: number) { return x > 1 ? 1 : 2; }\n',
     });
 
     // Act
-    const { records, warnings } = await measure(root, OPTIONS);
+    const records = await measure(root, OPTIONS);
 
     // Assert
-    expect(warnings).toEqual([]);
     expect(records).toMatchObject([{ qualified_name: 'a', cyclomatic: 2 }]);
   });
 
@@ -164,6 +127,6 @@ describe('measure', () => {
     const result = await measure(root, OPTIONS);
 
     // Assert
-    expect(result).toEqual({ records: [], warnings: [] });
+    expect(result).toEqual([]);
   });
 });

@@ -14,7 +14,21 @@ Measures the cognitive and cyclomatic complexity of every function in a commit. 
 
 `file` is relative to `working-directory`. `qualified_name` shows the nesting, for example `River > useEffect#2`. The first function at a path has no suffix, so a new sibling does not rename the old ones.
 
-The cognitive rule skips a function that scores 0. The collector stores it with `cognitive` 0.
+## Scores
+
+`score.ts` computes both scores. A nested function has its own row and its own score, and it adds nothing to the function around it. A sum over functions then counts each branch once.
+
+**Cognitive** follows the specification [Cognitive Complexity](https://www.sonarsource.com/docs/CognitiveComplexity.pdf) by G. Ann Campbell:
+
+- `if`, the ternary operator, `switch`, each loop and `catch` add 1, plus 1 for each structure around them.
+- `else if`, `else`, and a `break` or `continue` with a label add 1.
+- Each sequence of the same operator, `&&` or `||`, adds 1. `??` and `?.` add nothing.
+
+It differs from the specification in two ways: recursion adds nothing, and a nested function starts again at nesting 0.
+
+**Cyclomatic** is 1, plus 1 for each `if`, ternary operator, loop, `case`, `&&`, `||` and `??`.
+
+Other tools use other rules, so their scores can differ. If you replace an older version of the collector, run the backfill again to give the whole trend the same rules.
 
 ## Tables
 

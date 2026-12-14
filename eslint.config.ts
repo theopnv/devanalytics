@@ -1,7 +1,7 @@
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
-import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
+import { complexityRule } from './scripts/eslint-complexity.mts';
 
 export default defineConfig([
   {
@@ -16,20 +16,18 @@ export default defineConfig([
         projectService: true,
       },
     },
-    plugins: { '@sonarjs': sonarjs },
+    plugins: { local: { rules: { complexity: complexityRule } } },
     rules: {
       curly: ['error', 'all'],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/no-floating-promises': 'error',
-      '@sonarjs/cognitive-complexity': ['error', 15],
-      '@sonarjs/cyclomatic-complexity': ['error', { threshold: 10 }],
+      'local/complexity': ['error', { cognitive: 15, cyclomatic: 10 }],
     },
   },
   {
     files: ['**/*.test.{ts,mts}'],
     rules: {
-      '@sonarjs/cognitive-complexity': 'off',
-      '@sonarjs/cyclomatic-complexity': 'off',
+      'local/complexity': 'off',
     },
   },
 ]);
