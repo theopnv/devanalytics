@@ -1,6 +1,6 @@
 import { parse } from '@typescript-eslint/typescript-estree';
 import { describe, expect, it } from 'vitest';
-import { findFunctionAt, nameFunctions } from './naming.ts';
+import { nameFunctions } from './naming.ts';
 
 function names(code: string, jsx = false): string[] {
   return nameFunctions(parse(code, { loc: true, range: true, jsx })).map((fn) => fn.qualifiedName);
@@ -149,43 +149,5 @@ describe('nameFunctions', () => {
 
     // Assert
     expect(after).toEqual(before);
-  });
-});
-
-describe('findFunctionAt', () => {
-  it('returns the innermost function that contains the position', () => {
-    // Arrange
-    const functions = nameFunctions(parse('function outer() {\n  run(() => {\n    go();\n  });\n}', { loc: true, range: true }));
-
-    // Act
-    const inner = findFunctionAt(functions, { line: 3, column: 4 });
-    const outer = findFunctionAt(functions, { line: 1, column: 0 });
-
-    // Assert
-    expect(inner?.qualifiedName).toBe('outer > run');
-    expect(outer?.qualifiedName).toBe('outer');
-  });
-
-  it('counts the method key as part of the method', () => {
-    // Arrange
-    const functions = nameFunctions(parse('class Store {\n  save() {}\n}', { loc: true, range: true }));
-
-    // Act
-    const result = findFunctionAt(functions, { line: 2, column: 2 });
-
-    // Assert
-    expect(result?.qualifiedName).toBe('Store > save');
-    expect(result?.start.line).toBe(2);
-  });
-
-  it('returns nothing outside every function', () => {
-    // Arrange
-    const functions = nameFunctions(parse('const a = 1;\nfunction b() {}', { loc: true, range: true }));
-
-    // Act
-    const result = findFunctionAt(functions, { line: 1, column: 0 });
-
-    // Assert
-    expect(result).toBeUndefined();
   });
 });

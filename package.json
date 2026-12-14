@@ -1,5 +1,7 @@
 {
   "name": "devanalytics",
+  "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
@@ -29,7 +31,6 @@
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
-    "eslint-plugin-sonarjs": "^4.2.2",
     "fast-xml-parser": "^5.12.1",
     "istanbul-lib-coverage": "^3.2.2",
     "typescript": "^6.0.3",

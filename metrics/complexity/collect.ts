@@ -33,19 +33,16 @@ export const collector: Collector<ComplexitySnapshot> = {
   async collect({ inputs, cwd }) {
     const cognitiveLimit = readLimit('cognitive-limit', inputs['cognitive-limit'] ?? DEFAULTS.cognitiveLimit);
     const cyclomaticLimit = readLimit('cyclomatic-limit', inputs['cyclomatic-limit'] ?? DEFAULTS.cyclomaticLimit);
-    const { records, warnings } = await measure(cwd, {
+    const functions = await measure(cwd, {
       include: readLines(inputs['include'] ?? DEFAULTS.include),
       exclude: readLines(inputs['exclude']),
       testPatterns: readLines(inputs['test-pattern'] ?? DEFAULTS.testPattern),
     });
-    for (const warning of warnings) {
-      process.stderr.write(`warning: ${warning}\n`);
-    }
     return {
       ...headCommit(cwd),
       cognitive_limit: cognitiveLimit,
       cyclomatic_limit: cyclomaticLimit,
-      functions: records,
+      functions,
     };
   },
 };

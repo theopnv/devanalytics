@@ -9,7 +9,6 @@ export interface NamedFunction {
   node: FunctionNode;
   qualifiedName: string;
   start: TSESTree.Position;
-  end: TSESTree.Position;
 }
 
 interface Scope {
@@ -50,7 +49,7 @@ function isNode(value: unknown): value is TSESTree.Node {
   return typeof value === 'object' && value !== null && typeof (value as { type?: unknown }).type === 'string';
 }
 
-function childNodes(node: TSESTree.Node): TSESTree.Node[] {
+export function childNodes(node: TSESTree.Node): TSESTree.Node[] {
   const children: TSESTree.Node[] = [];
   for (const [key, value] of Object.entries(node)) {
     if (SKIPPED_KEYS.has(key)) {
@@ -228,7 +227,7 @@ export function nameFunctions(program: TSESTree.Program): NamedFunction[] {
     const segment = isFunction ? functionName(node, ancestors) : containerName(node);
     const inner = segment === null ? scope : enterScope(scope, segment);
     if (isFunction) {
-      functions.push({ node, qualifiedName: inner.path, start: functionStart(node, ancestors), end: node.loc.end });
+      functions.push({ node, qualifiedName: inner.path, start: functionStart(node, ancestors) });
     }
     const nextAncestors = [...ancestors, node];
     for (const child of childNodes(node)) {
@@ -237,19 +236,4 @@ export function nameFunctions(program: TSESTree.Program): NamedFunction[] {
   };
   visit(program, [], { path: '', counts: new Map() });
   return functions;
-}
-
-function isBefore(a: TSESTree.Position, b: TSESTree.Position): boolean {
-  return a.line < b.line || (a.line === b.line && a.column < b.column);
-}
-
-export function findFunctionAt(functions: NamedFunction[], position: TSESTree.Position): NamedFunction | undefined {
-  let best: NamedFunction | undefined;
-  for (const candidate of functions) {
-    const contains = !isBefore(position, candidate.start) && isBefore(position, candidate.end);
-    if (contains && (!best || isBefore(best.start, candidate.start))) {
-      best = candidate;
-    }
-  }
-  return best;
 }

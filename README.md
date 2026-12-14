@@ -69,3 +69,9 @@ Each step has a guide:
 - TypeScript and JavaScript repositories on GitHub Actions.
 - The dashboards are for Grafana Cloud.
 - A backfill of runs reaches back 90 days, because GitHub keeps logs and artifacts for that time.
+
+## License
+
+The code of this repository has the [MIT](LICENSE) license.
+
+`action/dist/index.js` also contains npm packages, and each package keeps its own license.
