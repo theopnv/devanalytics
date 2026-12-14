@@ -20,8 +20,10 @@ const JSX_FILE = /\.(tsx|jsx|js|mjs|cjs)$/;
 export async function listFiles(root: string, { include, exclude }: Pick<MeasureOptions, 'include' | 'exclude'>): Promise<string[]> {
   const files = new Set<string>();
   for (const pattern of include) {
-    for await (const entry of glob(pattern, { cwd: root, exclude: (name) => name === 'node_modules' })) {
-      files.add(entry.split(path.sep).join('/'));
+    for await (const entry of glob(pattern, { cwd: root, withFileTypes: true, exclude: (entry) => entry.name === 'node_modules' })) {
+      if (entry.isFile()) {
+        files.add(path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+      }
     }
   }
   return [...files].filter((file) => !exclude.some((pattern) => path.posix.matchesGlob(file, pattern))).sort();

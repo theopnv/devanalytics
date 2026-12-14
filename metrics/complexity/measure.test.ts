@@ -56,6 +56,17 @@ describe('listFiles', () => {
     expect(result).toEqual(['a.ts', 'packages/x/d.ts']);
   });
 
+  it('skips a folder with the name of a source file', async () => {
+    // Arrange
+    const root = await makeRoot({ 'src/a.test.ts': '', 'src/__screenshots__/a.test.ts/shot.png': '' });
+
+    // Act
+    const result = await listFiles(root, { include: ['src/**/*.ts'], exclude: [] });
+
+    // Assert
+    expect(result).toEqual(['src/a.test.ts']);
+  });
+
   it('lists a file once when two globs match it', async () => {
     // Arrange
     const root = await makeRoot({ 'src/a.ts': '' });
